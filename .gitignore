@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.tsbuildinfo
+.env
+.env.local
+*.log
+.DS_Store
+
+# --- ХУВИЙН МЭДЭЭЛЭЛ — git-д ХЭЗЭЭ Ч оруулахгүй ---
+# Сурагч, багшийн нэр, утас агуулсан бодит өгөгдөл.
+data/*.json
+data/*.xlsx
+data/*.csv
+data/*.tsv
+data/backup-*/
+!data/*.example.json
+!data/*.example.csv
+node_modules

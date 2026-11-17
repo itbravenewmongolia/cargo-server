@@ -1,0 +1,5 @@
+export enum CODE_TYPES {
+  STUDENT = "STUDENT",
+  SALARY = "SALARY",
+  INVOICE = "INVOICE",
+}
