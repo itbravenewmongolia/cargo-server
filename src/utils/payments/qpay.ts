@@ -1,6 +1,12 @@
 import { qpayRequest, QpayPaymentRow } from "../../3dparty/qpay";
-import { ITuitionInvoice } from "../../model/TuitionInvoice";
 import { createLogger } from "../logger";
+
+type QpayInvoiceDoc = {
+  id: string;
+  description: string;
+  amount: number;
+  set: (data: Record<string, unknown>) => { save: () => Promise<unknown> };
+};
 
 const log = createLogger("qpay:invoice");
 
@@ -8,7 +14,7 @@ const log = createLogger("qpay:invoice");
  * Нэхэмжлэлд QPay invoice үүсгэж QR-ийг хадгална. Бүтэн QPay хариуг буцаана,
  * алдаа бол null (token авч чадаагүй / QPay 4xx).
  */
-export const createInvoiceQpay = async (invoice: ITuitionInvoice) => {
+export const createInvoiceQpay = async (invoice: QpayInvoiceDoc) => {
   const accessToken = await qpayRequest.getToken();
   if (!accessToken) return null;
 

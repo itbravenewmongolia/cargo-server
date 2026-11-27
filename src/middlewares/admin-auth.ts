@@ -80,8 +80,10 @@ export const auth = async (req: Request, _res: Response, next: NextFunction) => 
             isApprove: iter.isApprove === "on",
           }),
       );
+    } else if (admin.role) {
+      req.permissions = await Permission.find({ role: String(admin.role) });
     } else {
-      req.permissions = await Permission.find({ role: admin.role?.toString() });
+      req.permissions = [];
     }
 
     next();

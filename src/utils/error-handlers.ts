@@ -68,9 +68,16 @@ export function errorCatcher(
     });
   }
 
-  const mongoCode = (error as { code?: number }).code;
-  if (mongoCode === 11000) {
+  const mongoCode = (error as { code?: number | string }).code;
+  if (mongoCode === 11000 || mongoCode === "P2002") {
     return res.status(409).json({ message: "Давхардсан бүртгэл." });
+  }
+  const prismaMessage = String((error as { message?: string }).message || "");
+  if (
+    mongoCode === "P2023" ||
+    prismaMessage.includes("invalid input syntax for type uuid")
+  ) {
+    return res.status(400).json({ message: "ID буруу байна." });
   }
 
   logger.error({ err: error }, "Серверт алдаа гарлаа");

@@ -1,34 +1,16 @@
-import mongoose, { Document, Schema } from "mongoose";
+import { defineModel } from "../db/store";
 
-export interface IPermission extends Document {
-  _id: mongoose.Types.ObjectId;
+export interface IPermission {
+  _id: string;
   role: string;
   code: string;
   isFull: boolean;
   isRead: boolean;
-  isEdit: boolean;
   isWrite: boolean;
+  isEdit: boolean;
   isRemove: boolean;
   isExport: boolean;
   isApprove: boolean;
 }
 
-const PermissionSchema = new Schema<IPermission>(
-  {
-    role: String,
-    code: String,
-    isFull: Boolean,
-    isRead: Boolean,
-    isEdit: Boolean,
-    isWrite: Boolean,
-    isRemove: Boolean,
-    isExport: Boolean,
-    isApprove: Boolean,
-  },
-  { timestamps: true },
-);
-
-export const Permission = mongoose.model<IPermission>(
-  "Permission",
-  PermissionSchema,
-);
+export const Permission = defineModel("Permission");

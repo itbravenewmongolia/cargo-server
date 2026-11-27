@@ -1,20 +1,18 @@
-import mongoose, { Document, Schema } from "mongoose";
 import bcrypt from "bcryptjs";
+import { defineModel } from "../db/store";
 import { ValidationError } from "../utils/error-handlers";
-import { SESSION_SCOPE } from "../constant/SESSION_SCOPE";
-import { IRole } from "./Role";
 
-export interface IAdmin extends Document {
-  _id: mongoose.Types.ObjectId;
+export interface IAdmin {
+  _id: string;
   avatar: string | null;
   userName: string | null;
   lastName: string | null;
   firstName: string | null;
-  password: string;
-  role: IRole | string | null;
-  // Super admin бол бүх эрхийг автоматаар авна (seed хийгдэнэ).
+  password?: string;
+  role: string | null;
   isSuperAdmin: boolean;
   sessionScope: string;
+  warehouseIds: string[];
   email: string | null;
   phone: string | null;
   userSuspended: boolean;
@@ -22,59 +20,31 @@ export interface IAdmin extends Document {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
-  deletedBy: IAdmin | string;
+  deletedBy: string | null;
   hasPasswordValidated: boolean;
+  set: (patch: Record<string, unknown>) => IAdmin;
+  save: () => Promise<IAdmin>;
+  toObject: () => Record<string, unknown>;
   validatePassword: (password: string) => Promise<boolean>;
   createPassword: (password: string) => Promise<string>;
 }
 
-const AdminSchema = new Schema<IAdmin>(
-  {
-    password: { type: String, select: false },
-    avatar: String,
-    userName: String,
-    lastName: String,
-    firstName: String,
-    phone: String,
-    email: { type: String, index: true },
-    role: { type: Schema.Types.ObjectId, ref: "Role", default: null },
-    isSuperAdmin: { type: Boolean, default: false },
-    userSuspended: { type: Boolean, default: false },
-    userStatus: { type: String, default: "ACTIVE" },
-    hasPasswordValidated: Boolean,
-    sessionScope: { type: String, default: SESSION_SCOPE.NONE },
-    deletedAt: { type: Date, default: null },
-    deletedBy: { type: Schema.Types.ObjectId, ref: "Admin" },
-  },
-  { timestamps: true },
-);
-
-// Нууц үгийн hash JSON-д хэзээ ч гарахгүй (select: false-ийн нэмэлт хамгаалалт).
-AdminSchema.set("toJSON", {
-  transform: (_doc, ret: Record<string, any>) => {
-    delete ret.password;
-    return ret;
+export const Admin = defineModel("Admin", {
+  hide: ["password"],
+  methods: {
+    async validatePassword(password: string) {
+      const self = this as IAdmin;
+      if (!self.password) {
+        throw new ValidationError("Нэвтрэх нэр эсвэл нууц үг буруу.");
+      }
+      return bcrypt.compare(password, self.password);
+    },
+    async createPassword(password: string) {
+      const self = this as IAdmin;
+      self.hasPasswordValidated = true;
+      self.password = await bcrypt.hash(password, 10);
+      await self.save();
+      return self.password;
+    },
   },
 });
-
-AdminSchema.methods.createPassword = async function (password: string) {
-  const SALT_ROUNDS = 10;
-  const newPassword = await bcrypt.hash(password, SALT_ROUNDS);
-  this.hasPasswordValidated = true;
-  this.password = newPassword;
-  await this.save();
-  return newPassword;
-};
-
-AdminSchema.methods.validatePassword = async function (password: string) {
-  if (!this.password) {
-    throw new ValidationError("Нэвтрэх нэр эсвэл нууц үг буруу.");
-  }
-  try {
-    return await bcrypt.compare(password, this.password);
-  } catch (error) {
-    throw new ValidationError("Нууц үг шалгахад алдаа гарлаа.");
-  }
-};
-
-export const Admin = mongoose.model<IAdmin>("Admin", AdminSchema);

@@ -42,91 +42,67 @@ const def = (
 });
 
 export const MAIN_PERMISSIONS = {
-  DASHBOARD: def("DASHBOARD", "Дашбоард", "Дашбоард харах", "MAIN", {
+  DASHBOARD: def("DASHBOARD", "Дашбоард", "Нийт ачаа, орлого, төлөв, анхааруулга", "MAIN", {
     isWrite: "off",
     isEdit: "off",
     isRemove: "off",
   }),
-  LESSON: def(
-    "LESSON",
-    "Хичээл / календар",
-    "Календар харах, хичээл товлох, зөөх, цуцлах",
-    "MAIN",
-  ),
-  STUDENT: def(
-    "STUDENT",
-    "Сурагч",
-    "Сурагчийн бүртгэл, тогтмол хуваарь, багш солих",
-    "MAIN",
-  ),
-  TEACHER: def(
-    "TEACHER",
-    "Багш",
-    "Багшийн бүртгэл, нэвтрэх эрх, нууц үг",
-    "MAIN",
-  ),
-  INSTRUMENT: def(
-    "INSTRUMENT",
-    "Хөгжмийн төрөл",
-    "Хөгжмийн төрөл болон цалингийн ханш",
-    "MAIN",
-  ),
-  ROOM: def("ROOM", "Өрөө", "Хичээлийн өрөө удирдах", "MAIN"),
-  ATTENDANCE: def(
-    "ATTENDANCE",
-    "Ирц",
-    "Ирц бүртгэх, засах (админ хугацааны хязгааргүй)",
-    "MAIN",
-    { isRemove: "off" },
-  ),
-  LEAVE: def(
-    "LEAVE",
-    "Багшийн чөлөө",
-    "Чөлөө бүртгэх, зохицуулагдаагүй хичээл шийдвэрлэх",
-    "MAIN",
-  ),
-
-  SALARY: def(
-    "SALARY",
-    "Цалин",
-    "Цалин тооцох, олгох, түүх харах",
+  CUSTOMER: def("CUSTOMER", "Хэрэглэгч", "Хэрэглэгч бүртгэх, засах, хайх", "MAIN"),
+  PACKAGE: def("PACKAGE", "Ачаа", "Ачаа хайх, мэдээлэл харах, удирдах", "MAIN"),
+  SHIPMENT: def("SHIPMENT", "Тээвэр", "Тээвэр, рейс, ачаа хуваарилах", "MAIN"),
+  WAREHOUSE: def("WAREHOUSE", "Агуулах", "Гадаад болон Монгол агуулах", "MAIN"),
+  ROUTE: def("ROUTE", "Чиглэл", "Тээврийн чиглэл, гарал, очих цэг", "MAIN"),
+  TARIFF: def(
+    "TARIFF",
+    "Тариф",
+    "Кг үнэ, эзлэхүүний жин, нэмэлт төлбөр",
     "FINANCE",
-    { isApprove: "on", isExport: "on" },
   ),
+  INVOICE: def("INVOICE", "Нэхэмжлэл", "Ачааны төлбөрийн нэхэмжлэл", "FINANCE"),
   PAYMENT: def(
     "PAYMENT",
-    "Сурагчийн төлбөр",
-    "Сарын төлбөр төлөгдсөн эсэхийг тэмдэглэх",
+    "Төлбөр",
+    "Төлбөр бүртгэх, үлдэгдэл харах",
     "FINANCE",
-    { isApprove: "on", isRemove: "off" },
+    { isApprove: "on" },
   ),
-
+  STAFF: def("STAFF", "Ажилтан", "Ажилтан болон агуулахын хандалт", "SYSTEM"),
+  ROLE: def("ROLE", "Эрх", "Role болон ажилтны эрх", "SYSTEM"),
+  NOTIFICATION: def(
+    "NOTIFICATION",
+    "Мэдэгдэл",
+    "SMS, push, мэдэгдлийн түүх",
+    "SYSTEM",
+    { isEdit: "off" },
+  ),
   SETTING: def(
     "SETTING",
     "Тохиргоо",
-    "Сургуулийн тохиргоо, цагийн сүлжээ",
+    "Компанийн болон системийн тохиргоо",
     "SYSTEM",
     { isRemove: "off" },
   ),
-  ROLE: def("ROLE", "Эрх", "Role болон ажилтны эрх", "SYSTEM"),
 };
 
 export const permissions = Object.values(MAIN_PERMISSIONS);
 
 export const PERMISSION_CODE = {
   DASHBOARD: "DASHBOARD",
-  LESSON: "LESSON",
-  STUDENT: "STUDENT",
-  TEACHER: "TEACHER",
-  INSTRUMENT: "INSTRUMENT",
-  ROOM: "ROOM",
-  ATTENDANCE: "ATTENDANCE",
-  LEAVE: "LEAVE",
-  SALARY: "SALARY",
+  CUSTOMER: "CUSTOMER",
+  PACKAGE: "PACKAGE",
+  SHIPMENT: "SHIPMENT",
+  WAREHOUSE: "WAREHOUSE",
+  ROUTE: "ROUTE",
+  TARIFF: "TARIFF",
+  INVOICE: "INVOICE",
   PAYMENT: "PAYMENT",
-  SETTING: "SETTING",
+  STAFF: "STAFF",
   ROLE: "ROLE",
+  NOTIFICATION: "NOTIFICATION",
+  SETTING: "SETTING",
 } as const;
 
 export type PermissionCode =
   (typeof PERMISSION_CODE)[keyof typeof PERMISSION_CODE];
+
+export const PERMISSION_CODES = Object.values(PERMISSION_CODE);

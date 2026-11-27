@@ -114,7 +114,7 @@ export const createCrudRouter = (opts: CrudOptions): Router => {
     requirePermission(permission, "isRead"),
     async (req: Request, res: Response, next: NextFunction) => {
       let cursor = model.findOne({
-        _id: ObjectId(req.params.id),
+        _id: ObjectId(String(req.params.id)),
         deletedAt: null,
       });
       if (populate) cursor = cursor.populate(populate);
@@ -150,7 +150,7 @@ export const createCrudRouter = (opts: CrudOptions): Router => {
     requirePermission(permission, "isEdit"),
     async (req: Request, res: Response, next: NextFunction) => {
       const doc = await model.findOne({
-        _id: ObjectId(req.params.id),
+        _id: ObjectId(String(req.params.id)),
         deletedAt: null,
       });
       if (!doc) return next(new NotfoundError("Бүртгэл олдсонгүй."));
@@ -173,7 +173,7 @@ export const createCrudRouter = (opts: CrudOptions): Router => {
     requirePermission(permission, "isRemove"),
     async (req: Request, res: Response, next: NextFunction) => {
       const doc = await model.findOne({
-        _id: ObjectId(req.params.id),
+        _id: ObjectId(String(req.params.id)),
         deletedAt: null,
       });
       if (!doc) return next(new NotfoundError("Бүртгэл олдсонгүй."));

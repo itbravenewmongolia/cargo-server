@@ -3,6 +3,7 @@ interface Config {
   JWT_API_EXPIRESIN: string;
   PORT: string;
   DB_URI: string;
+  DATABASE_URL: string;
   SALT: string;
   SERVER_NAME: string;
   SUPER_ADMIN_EMAIL: string;
@@ -15,6 +16,15 @@ interface Config {
     ACCESS_KEY_ID: string;
     SECRET_ACCESS_KEY: string;
     BUCKET: string;
+  };
+  /** Зургийн файл Cloudflare R2 дээр, бүртгэл нь PostgreSQL images хүснэгтэд. */
+  R2: {
+    ACCOUNT_ID: string;
+    ACCESS_KEY_ID: string;
+    SECRET_ACCESS_KEY: string;
+    BUCKET: string;
+    PUBLIC_URL: string;
+    ENABLED: boolean;
   };
   // Серверийн ил гарц (callback / файлын URL үүсгэхэд).
   PUBLIC_BASE_URL: string;
@@ -41,30 +51,36 @@ interface Config {
 }
 
 function configure(): Config {
-  if (!process.env.JWTAPIEXPIRESIN) {
-    throw new Error("process.env.JWTAPIEXPIRESIN not defined");
-  } else if (!process.env.SALT) {
-    throw new Error("process.env.SALT not defined");
-  } else if (!process.env.DB) {
-    throw new Error("process.env.DB not defined");
-  } else if (!process.env.PORT) {
-    throw new Error("process.env.PORT not defined");
-  } else if (!process.env.JWTAPISECRET) {
-    throw new Error("process.env.JWTAPISECRET not defined");
-  }
+  const isProd =
+    (process.env.SERVER_ENV || process.env.NODE_ENV || "").toLowerCase() ===
+    "production";
+  const read = (name: string, devFallback: string) => {
+    const value = process.env[name];
+    if (value) return value;
+    if (!isProd) return devFallback;
+    throw new Error(`process.env.${name} not defined`);
+  };
+
+  const port = read("PORT", "3000");
 
   return {
-    JWT_API_SECRET: process.env.JWTAPISECRET,
-    SALT: process.env.SALT,
-    DB_URI: process.env.DB,
-    PORT: process.env.PORT,
-    JWT_API_EXPIRESIN: process.env.JWTAPIEXPIRESIN,
-    SERVER_NAME: "MUSIC_SCHOOL",
+    JWT_API_SECRET: read("JWTAPISECRET", "dev-cargo-jwt-secret-change-me"),
+    SALT: read("SALT", "cargo"),
+    DATABASE_URL: read(
+      "DATABASE_URL",
+      "postgresql://cargo:cargo@localhost:5432/cargo",
+    ),
+    DB_URI: read(
+      "DATABASE_URL",
+      "postgresql://cargo:cargo@localhost:5432/cargo",
+    ),
+    PORT: port,
+    JWT_API_EXPIRESIN: read("JWTAPIEXPIRESIN", "30d"),
+    SERVER_NAME: "CARGO",
     SUPER_ADMIN_EMAIL: process.env.SUPER_ADMIN_EMAIL || "admin@cargo.mn",
     SUPER_ADMIN_PASSWORD: process.env.SUPER_ADMIN_PASSWORD || "Aa123123",
     SERVER_ENV: process.env.SERVER_ENV,
-    IS_PRODUCTION:
-      (process.env.SERVER_ENV || "").toLowerCase() === "production",
+    IS_PRODUCTION: isProd,
     LOG_LEVEL: process.env.LOG_LEVEL,
     AWS: {
       REGION: process.env.REGION || "",
@@ -72,7 +88,21 @@ function configure(): Config {
       SECRET_ACCESS_KEY: process.env.SECRET_ACCESS_KEY || "",
       BUCKET: process.env.BUCKET || "",
     },
-    PUBLIC_BASE_URL: (process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT}`).replace(/\/+$/, ""),
+    R2: {
+      ACCOUNT_ID: process.env.R2_ACCOUNT_ID || "",
+      ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID || "",
+      SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY || "",
+      BUCKET: process.env.R2_BUCKET || "",
+      PUBLIC_URL: (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, ""),
+      ENABLED: Boolean(
+        process.env.R2_ACCOUNT_ID &&
+          process.env.R2_ACCESS_KEY_ID &&
+          process.env.R2_SECRET_ACCESS_KEY &&
+          process.env.R2_BUCKET &&
+          process.env.R2_PUBLIC_URL,
+      ),
+    },
+    PUBLIC_BASE_URL: (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/+$/, ""),
     QPAY: {
       HOST: process.env.QPAY_HOST || "merchant.qpay.mn",
       USERNAME: process.env.QPAY_USERNAME,

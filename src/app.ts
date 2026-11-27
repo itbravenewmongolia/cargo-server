@@ -27,7 +27,7 @@ app.set(
 );
 
 app.get("/api/test", (_req: Request, res: Response) => {
-  res.json({ message: "Music school service is working!" });
+  res.json({ message: "Cargo service is working!" });
 });
 
 /**
@@ -44,10 +44,10 @@ app.get("/api/test", (_req: Request, res: Response) => {
  *
  * `credentials: true` тул "*" ашиглах боломжгүй.
  */
-const SITE_ORIGINS = [
-  "https://bnmmusicschool.com",
-  "https://www.bnmmusicschool.com",
-];
+const SITE_ORIGINS = (process.env.SITE_ORIGINS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 const LOCAL_ORIGINS = [
   "http://localhost:3000",
   "http://localhost:3001",

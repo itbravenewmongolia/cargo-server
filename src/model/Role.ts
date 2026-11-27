@@ -1,28 +1,13 @@
-import mongoose, { Document, Schema } from "mongoose";
-import { IAdmin } from "./Admin";
+import { defineModel } from "../db/store";
 
-export interface IRole extends Document {
-  _id: mongoose.Types.ObjectId;
+export interface IRole {
+  _id: string;
   name: string;
   description: string;
   status: boolean;
-  createdBy: IAdmin | string;
-  updatedBy: IAdmin | string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdBy: string | null;
+  updatedBy: string | null;
   deletedAt: Date | null;
 }
 
-const RoleSchema = new Schema<IRole>(
-  {
-    name: String,
-    description: String,
-    status: { type: Boolean, default: true },
-    createdBy: { type: Schema.Types.ObjectId, ref: "Admin" },
-    updatedBy: { type: Schema.Types.ObjectId, ref: "Admin" },
-    deletedAt: { type: Date, default: null },
-  },
-  { timestamps: true },
-);
-
-export const Role = mongoose.model<IRole>("Role", RoleSchema);
+export const Role = defineModel("Role");
